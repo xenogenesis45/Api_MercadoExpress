@@ -1,0 +1,399 @@
+paths:
+  /api/productos:
+    post:
+      tags: [Productos]
+      summary: Crear producto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearProductoBody'
+      responses:
+        '201':
+          description: Producto creado
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/RespuestaExito'
+                  - type: object
+                    properties:
+                      datos:
+                        $ref: '#/components/schemas/Producto'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    get:
+      tags: [Productos]
+      summary: Listar productos
+      parameters:
+        - name: categoria
+          in: query
+          schema:
+            $ref: '#/components/schemas/CategoriaProducto'
+        - name: proveedor
+          in: query
+          schema:
+            type: string
+        - name: con_alerta_activa
+          in: query
+          schema:
+            type: boolean
+        - name: stock_min
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+        - name: stock_max
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+      responses:
+        '200':
+          description: Lista de productos
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/RespuestaExito'
+                  - type: object
+                    properties:
+                      datos:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Producto'
+                      total:
+                        type: integer
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/productos/{id}:
+    get:
+      tags: [Productos]
+      summary: Obtener producto por ID
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: Producto encontrado
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/RespuestaExito'
+                  - type: object
+                    properties:
+                      datos:
+                        $ref: '#/components/schemas/Producto'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      tags: [Productos]
+      summary: Actualizar producto
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualizarProductoBody'
+      responses:
+        '200':
+          description: Producto actualizado
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/RespuestaExito'
+                  - type: object
+                    properties:
+                      datos:
+                        $ref: '#/components/schemas/Producto'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/inventario/{id}/ajuste:
+    post:
+      tags: [Inventario]
+      summary: Ajustar inventario
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AjustarInventarioBody'
+      responses:
+        '200':
+          description: Inventario ajustado
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/RespuestaExito'
+                  - type: object
+                    properties:
+                      mensaje:
+                        type: string
+                      datos:
+                        $ref: '#/components/schemas/MovimientoInventario'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/inventario/{id}/movimientos:
+    get:
+      tags: [Inventario]
+      summary: Historial de movimientos
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: Lista de movimientos
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/RespuestaExito'
+                  - type: object
+                    properties:
+                      datos:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/MovimientoInventario'
+                      total:
+                        type: integer
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/alertas:
+    get:
+      tags: [Alertas]
+      summary: Listar alertas
+      parameters:
+        - name: estado
+          in: query
+          schema:
+            $ref: '#/components/schemas/EstadoAlerta'
+      responses:
+        '200':
+          description: Lista de alertas
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/RespuestaExito'
+                  - type: object
+                    properties:
+                      datos:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Alerta'
+                      total:
+                        type: integer
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/alertas/{id}:
+    get:
+      tags: [Alertas]
+      summary: Obtener alerta por ID
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: Alerta encontrada
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/RespuestaExito'
+                  - type: object
+                    properties:
+                      datos:
+                        $ref: '#/components/schemas/Alerta'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/ordenes:
+    post:
+      tags: [Órdenes]
+      summary: Crear orden de compra
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearOrdenBody'
+      responses:
+        '201':
+          description: Orden creada (PENDIENTE)
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/RespuestaExito'
+                  - type: object
+                    properties:
+                      datos:
+                        $ref: '#/components/schemas/OrdenCompra'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    get:
+      tags: [Órdenes]
+      summary: Listar órdenes
+      parameters:
+        - name: estado
+          in: query
+          schema:
+            $ref: '#/components/schemas/EstadoOrden'
+      responses:
+        '200':
+          description: Lista de órdenes
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/RespuestaExito'
+                  - type: object
+                    properties:
+                      datos:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/OrdenCompra'
+                      total:
+                        type: integer
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/ordenes/{id}:
+    get:
+      tags: [Órdenes]
+      summary: Obtener orden por ID
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: Orden encontrada
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/RespuestaExito'
+                  - type: object
+                    properties:
+                      datos:
+                        $ref: '#/components/schemas/OrdenCompra'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/ordenes/{id}/aprobar:
+    patch:
+      tags: [Órdenes]
+      summary: Aprobar orden (PENDIENTE → APROBADA)
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: Orden aprobada
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/RespuestaExito'
+                  - type: object
+                    properties:
+                      mensaje:
+                        type: string
+                      datos:
+                        $ref: '#/components/schemas/OrdenCompra'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/ordenes/{id}/rechazar:
+    patch:
+      tags: [Órdenes]
+      summary: Rechazar orden (PENDIENTE → RECHAZADA)
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RechazarOrdenBody'
+      responses:
+        '200':
+          description: Orden rechazada
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/RespuestaExito'
+                  - type: object
+                    properties:
+                      mensaje:
+                        type: string
+                      datos:
+                        $ref: '#/components/schemas/OrdenCompra'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/ordenes/{id}/recibir:
+    patch:
+      tags: [Órdenes]
+      summary: Recibir orden (APROBADA → RECIBIDA)
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: Orden recibida y stock actualizado
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/RespuestaExito'
+                  - type: object
+                    properties:
+                      mensaje:
+                        type: string
+                      datos:
+                        $ref: '#/components/schemas/OrdenCompra'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
